@@ -1,54 +1,55 @@
 name: DevOps Showcase CI/CD
 
 on:
-push:
-branches: [ "dev", "main" ]
-pull_request:
-branches: [ "main" ]
+  push:
+    branches: [ "dev", "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 env:
-REGISTRY: ghcr.io
-IMAGE_NAME: ${{ github.repository }}
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-test-and-build:
-runs-on: ubuntu-latest
-permissions:
-  contents: read
-  packages: write
-steps:
-  - name: Checkout Code
-    uses: actions/checkout@v4
+  test-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-  - name: Set up Python & Run Unit Tests
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
-  - run: |
-      pip install -r app/requirements.txt
-      python -m pytest
+      - name: Set up Python & Run Unit Tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies and run pytest
+        run: |
+          pip install -r app/requirements.txt
+          python -m pytest
 
-  - name: Log in to GitHub Container Registry
-    uses: docker/login-action@v3
-    with:
-      registry: ${{ env.REGISTRY }}
-      username: ${{ github.actor }}
-      password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-  - name: Build Docker Image
-    run: docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
+      - name: Build Docker Image
+        run: docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
 
-  - name: Run Trivy Vulnerability Scanner (DevSecOps)
-    uses: aquasecurity/trivy-action@0.28.0
-    with:
-      image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-      format: 'table'
-      exit-code: '1'
-      ignore-unfixed: true
-      severity: 'CRITICAL'
+      - name: Run Trivy Vulnerability Scanner (DevSecOps)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL'
 
-  - name: Push Image to Registry
-    run: |
-      docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-      docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-      docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+      - name: Push Image to Registry
+        run: |
+          docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
