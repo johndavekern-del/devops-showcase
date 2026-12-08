@@ -1,0 +1,23 @@
+﻿namespace: prod
+resources:
+  - ../../base
+replicas:
+  - name: showcase-app
+    count: 2
+configMapGenerator:
+  - name: app-config
+    literals:
+      - APP_ENV=production
+      - APP_MESSAGE=Welcome to PRODUCTION Environment!
+secretGenerator:
+  - name: app-secret
+    literals:
+      - API_KEY=prod-super-secret-key-999
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: prod.showcase.local
+    target:
+      kind: Ingress
+      name: showcase-ingress

@@ -1,0 +1,20 @@
+﻿namespace: dev
+resources:
+  - ../../base
+configMapGenerator:
+  - name: app-config
+    literals:
+      - APP_ENV=development
+      - APP_MESSAGE=Welcome to DEV Environment!
+secretGenerator:
+  - name: app-secret
+    literals:
+      - API_KEY=dev-secret-key-123
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: dev.showcase.local
+    target:
+      kind: Ingress
+      name: showcase-ingress
