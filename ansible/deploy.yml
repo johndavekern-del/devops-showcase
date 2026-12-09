@@ -1,1 +1,63 @@
 
+---
+- name: Configure target VM and deploy DevOps Showcase + Monitoring
+  hosts: showcase
+  become: true
+  vars:
+    app_image: "ghcr.io/johndavekern-del/devops-showcase:latest"
+    monitoring_provider: "grafana" # "grafana" oder "datadog"
+    datadog_api_key: ""
+
+  tasks:
+    - name: Install required packages
+      apt:
+        name:
+          - docker.io
+          - curl
+        state: present
+        update_cache: true
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Pull latest showcase image from GHCR
+      docker_image:
+        name: "{{ app_image }}"
+        source: pull
+        force_source: true
+
+    - name: Run FastAPI showcase service
+      docker_container:
+        name: devops-showcase
+        image: "{{ app_image }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "8000:8000"
+        env:
+          APP_ENV: "production"
+
+    - name: Start Grafana container for metrics visualization
+      when: monitoring_provider == "grafana"
+      docker_container:
+        name: grafana
+        image: grafana/grafana:latest
+        state: started
+        restart_policy: always
+        ports:
+          - "3000:3000"
+
+    - name: Start Datadog Agent container for metrics and logs
+      when: monitoring_provider == "datadog"
+      docker_container:
+        name: datadog-agent
+        image: gcr.io/datadoghq/agent:latest
+        state: started
+        restart_policy: always
+        env:
+          DD_API_KEY: "{{ datadog_api_key }}"
+          DD_SITE: "datadoghq.com"
+          DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
