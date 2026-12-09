@@ -1,11 +1,10 @@
-
 ---
 - name: Configure target VM and deploy DevOps Showcase + Monitoring
   hosts: showcase
   become: true
   vars:
     app_image: "ghcr.io/johndavekern-del/devops-showcase:latest"
-    monitoring_provider: "grafana" # "grafana" oder "datadog"
+    monitoring_provider: "grafana"
     datadog_api_key: ""
 
   tasks:
