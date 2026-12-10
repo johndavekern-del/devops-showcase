@@ -10,4 +10,4 @@ ansible_python_interpreter=/usr/bin/python3
 monitoring_provider=grafana
 # Nur setzen, wenn monitoring_provider=datadog genutzt wird (niemals echte Keys einchecken!)
 # datadog_api_key=
-.gitignore
+
