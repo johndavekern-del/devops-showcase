@@ -5,7 +5,7 @@
   vars:
     app_image: "ghcr.io/johndavekern-del/devops-showcase:latest"
     monitoring_provider: "grafana"
-    datadog_api_key: ""
+    datadog_api_key: "85ed7655ba942365289c3591e8079846"
 
   tasks:
     - name: Install required packages
