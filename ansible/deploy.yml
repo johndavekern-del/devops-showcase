@@ -57,6 +57,6 @@
         state: started
         restart_policy: always
         env:
-          DD_API_KEY: "{{ datadog_api_key }}"
+          DD_API_KEY: "{{ 85ed7655ba942365289c3591e8079846 }}"
           DD_SITE: "datadoghq.com"
           DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
